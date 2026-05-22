@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLSP Grade Computing System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0d47a1; --primary-light: #1565c0; --primary-dark: #0a2e6a;
+            --accent: #ffb300; --accent-hover: #ffa000;
+            --bg: #f0f4f9; --surface: #ffffff; --text: #1e293b; --text-secondary: #64748b;
+            --border: #e2e8f0; --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow: 0 4px 16px rgba(0,0,0,0.06); --shadow-lg: 0 12px 32px rgba(0,0,0,0.08);
+            --radius: 14px; --transition: 0.2s ease; --sidebar-width: 240px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg); color: var(--text);
+            margin: 0; min-height: 100vh; display: flex;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* ---------- LOGIN OVERLAY ---------- */
+        .login-overlay {
+            position: fixed; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(13,71,161,0.08) 0%, transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(255,179,0,0.06) 0%, transparent 60%), linear-gradient(180deg, #f4f8ff 0%, #eef3ff 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .login-box {
+            background: #fff; border-radius: 24px; padding: 40px 32px;
+            width: 420px; max-width: 92vw; box-shadow: 0 20px 48px rgba(0,0,0,0.12);
+            border: 1px solid var(--border); text-align: center;
+        }
+        .login-box .logo i { font-size: 48px; color: var(--accent); margin-bottom: 16px; }
+        .login-box h4 { font-weight: 700; margin-bottom: 4px; }
+        .login-box .subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 24px; }
+        .login-box input { border-radius: 10px; border: 2px solid var(--border); padding: 12px 16px; font-weight: 500; width: 100%; margin-bottom: 12px; }
+        .login-box input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(13,71,161,0.1); outline: none; }
+        .login-box .btn-login { background: var(--primary); color: #fff; border: none; border-radius: 30px; padding: 12px; font-weight: 700; width: 100%; cursor: pointer; }
+        .login-box .btn-login:hover { background: var(--primary-light); }
+        /* ---------- SIDEBAR ---------- */
+        .sidebar {
+            width: var(--sidebar-width); min-height: 100vh;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: #fff; padding: 20px 16px; display: flex; flex-direction: column; gap: 6px;
+            flex-shrink: 0; box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+        .sidebar .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 4px 8px; }
+        .sidebar .brand i { font-size: 28px; color: var(--accent); }
+        .sidebar .brand h5 { margin: 0; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; line-height: 1.2; }
+        .sidebar .profile { display: flex; align-items: center; gap: 10px; padding: 12px; background: rgba(255,255,255,0.1); border-radius: var(--radius); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15); }
+        .sidebar .profile .avatar { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 20px; border: 2px solid rgba(255,255,255,0.4); }
+        .sidebar .profile b { font-weight: 600; }
+        .sidebar .profile small { opacity: 0.8; font-size: 0.75rem; display: flex; align-items: center; gap: 5px; }
+        .sidebar .profile small::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #4cff8d; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{ box-shadow:0 0 0 0 rgba(76,255,141,0.6); } 50%{ box-shadow:0 0 0 10px rgba(76,255,141,0); } }
+        .sidebar .nav-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.5; padding: 8px 8px 2px; font-weight: 600; }
+        .sidebar button { width: 100%; padding: 11px 14px; border: none; border-radius: 10px; background: rgba(255,255,255,0.08); color: #fff; text-align: left; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 10px; font-family: 'Inter', sans-serif; }
+        .sidebar button:hover { background: rgba(255,255,255,0.18); transform: translateX(3px); }
+        .sidebar button i { width: 20px; text-align: center; }
+        .sidebar .status { margin-top: auto; padding: 10px 14px; background: rgba(255,255,255,0.06); border-radius: 10px; font-size: 0.78rem; display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,0.1); }
+        .status .dot { width: 8px; height: 8px; border-radius: 50%; background: #4cff8d; animation: pulse 2s infinite; }
+        /* ---------- MAIN ---------- */
+        .main { flex: 1; padding: 24px 28px; overflow-y: auto; }
+        .view { display: none; animation: fadeSlideIn 0.35s ease both; }
+        .view.active { display: block; }
+        @keyframes fadeSlideIn { from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:translateY(0); } }
+        .card-custom { background: var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; transition:var(--transition); }
+        .card-custom:hover { box-shadow:var(--shadow-lg); transform:translateY(-2px); }
+        .stat-card { background:var(--surface); border-radius:var(--radius); padding:1.5rem; border:1px solid var(--border); box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:1rem; }
+        .stat-icon { width:50px; height:50px; border-radius:12px; background:rgba(13,71,161,0.08); display:flex; align-items:center; justify-content:center; font-size:1.6rem; color:var(--primary); }
+        .stat-info h3 { font-weight:800; font-size:2rem; margin:0; color:var(--primary); line-height:1; }
+        .stat-info p { margin:0; color:var(--text-secondary); font-weight:500; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.04em; }
+        .table-custom { background:#fff; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--border); }
+        .table-custom thead th { background:var(--primary); color:#fff; font-weight:600; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.03em; border:none; padding:0.9rem 1rem; }
+        .table-custom tbody td { padding:0.9rem 1rem; vertical-align:middle; font-weight:500; border-color:var(--border); }
+        .btn-accent { background:var(--accent); color:#0f2440; border:none; border-radius:30px; padding:0.6rem 1.8rem; font-weight:700; transition:var(--transition); cursor:pointer; }
+        .btn-accent:hover { background:var(--accent-hover); transform:translateY(-2px); }
+        .btn-primary-custom { background:var(--primary); color:#fff; border:none; border-radius:30px; padding:0.6rem 1.8rem; font-weight:700; transition:var(--transition); cursor:pointer; }
+        .btn-primary-custom:hover { background:var(--primary-light); transform:translateY(-2px); }
+        .form-control, .form-select { border-radius:10px; border:2px solid var(--border); padding:0.65rem 1rem; font-weight:500; transition:var(--transition); }
+        .form-control:focus, .form-select:focus { border-color:var(--primary-light); box-shadow:0 0 0 4px rgba(13,71,161,0.1); }
+        .gwa-display { font-size:3.5rem; font-weight:900; color:var(--primary); text-align:center; line-height:1; margin-bottom:0.25rem; }
+        .gwa-label { text-align:center; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em; }
+        #teacherView { display: none; }
+        @media (max-width:768px) {
+            body { flex-direction:column; }
+            .sidebar { width:100%; min-height:auto; flex-direction:row; flex-wrap:wrap; gap:8px; padding:12px; align-items:center; }
+            .sidebar .brand, .sidebar .profile, .sidebar .nav-label, .sidebar .status { display:none; }
+            .sidebar button { width:auto; flex:1; min-width:80px; text-align:center; justify-content:center; font-size:0.78rem; padding:8px 10px; }
+            .sidebar button i { margin:0; }
+            .main { padding:16px; }
+            .stat-card { flex-direction:column; text-align:center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== LOGIN OVERLAY ========== -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+            <h4>PLSP Grade System</h4>
+            <p class="subtitle">Sign in with your Student Number</p>
+            <input type="text" id="loginStudentNumber" placeholder="Student Number (e.g., 24-15145)">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button class="btn-login" onclick="login()">Login</button>
+            <p id="loginError" class="text-danger mt-2 small"></p>
+        </div>
+    </div>
+
+    <!-- ========== MAIN APP (hidden until login) ========== -->
+    <div id="app" style="display:none; width:100%;">
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fas fa-graduation-cap"></i>
+                <h5>PLSP<br>Grade System</h5>
+            </div>
+            <div class="profile">
+                <div class="avatar">👤</div>
+                <div>
+                    <b id="sidebarName">Student</b><br>
+                    <small id="sidebarRole">Active</small>
+                </div>
+            </div>
+            <div class="nav-label">Navigation</div>
+            <button onclick="switchView('dashboard')">
+                <i class="fas fa-th-large"></i> Dashboard
+            </button>
+            <button onclick="switchView('calculator')" id="btnCalculatorNav">
+                <i class="fas fa-calculator"></i> Calculator
+            </button>
+            <button onclick="switchView('teacherView')" id="btnTeacherNav" style="display:none;">
+                <i class="fas fa-users"></i> Students
+            </button>
+            <div style="flex:1;"></div>
+            <button onclick="saveAndReset()" style="background: rgba(255,255,255,0.12);" id="btnSaveReset">
+                <i class="fas fa-save"></i> Save Grades
+            </button>
+            <button onclick="logout()" style="background: rgba(255,100,100,0.2);">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+            <div class="status">
+                <span class="dot"></span>
+                System: <span style="font-weight:600;color:#4cff8d;">Online</span>
+            </div>
+        </aside>
+
+        <main class="main">
+            <!-- DASHBOARD VIEW -->
+            <div id="dashboard" class="view active">
+                <h2 style="font-weight:800; margin-bottom:1.5rem;">📊 Grade Dashboard</h2>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-book"></i></div>
+                            <div class="stat-info"><p>Total Subjects</p><h3 id="statSubjects">0</h3></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-weight-hanging"></i></div>
+                            <div class="stat-info"><p>Total Units</p><h3 id="statUnits">0</h3></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-star"></i></div>
+                            <div class="stat-info"><p>GWA</p><h3 id="statGWA">—</h3></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-custom">
+                    <h5 class="fw-bold mb-3">📋 Recent Subjects</h5>
+                    <div id="dashboardSubjectList" class="text-muted">No subjects added yet.</div>
+                </div>
+            </div>
+
+            <!-- CALCULATOR VIEW -->
+            <div id="calculator" class="view">
+                <h2 style="font-weight:800; margin-bottom:1.5rem;">🧮 Grade Calculator</h2>
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="card-custom">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-plus-circle me-2"></i>Add Subject</h5>
+                            <form id="gradeForm">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-5">
+                                        <label class="form-label fw-semibold">Subject Name</label>
+                                        <input type="text" class="form-control" id="subjectName" placeholder="e.g., Calculus 1" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold">Units</label>
+                                        <input type="number" class="form-control" id="subjectUnits" placeholder="3" min="1" max="12" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Grade</label>
+                                        <select class="form-select" id="subjectGrade" required>
+                                            <option value="">-- Select --</option>
+                                            <option value="1.00">1.00 – Excellent</option>
+                                            <option value="1.25">1.25</option>
+                                            <option value="1.50">1.50</option>
+                                            <option value="1.75">1.75</option>
+                                            <option value="2.00">2.00</option>
+                                            <option value="2.25">2.25</option>
+                                            <option value="2.50">2.50</option>
+                                            <option value="2.75">2.75</option>
+                                            <option value="3.00">3.00</option>
+                                            <option value="4.00">4.00 – Conditional</option>
+                                            <option value="5.00">5.00 – Failed</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-accent w-100"><i class="fas fa-save me-2"></i>Add Subject</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="card-custom mt-4">
+                            <div class="table-custom table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead><tr><th>Subject</th><th>Units</th><th>Grade</th><th>Weighted Score</th><th>Action</th></tr></thead>
+                                    <tbody id="subjectTableBody"><tr><td colspan="5" class="text-center text-muted py-3">No subjects added</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card-custom text-center">
+                            <h5 class="fw-bold mb-4">🎓 General Weighted Average</h5>
+                            <div class="gwa-display" id="gwaResult">—</div>
+                            <div class="gwa-label">Current GWA</div>
+                            <hr>
+                            <div class="d-flex justify-content-between px-3"><span class="fw-semibold">Total Units:</span><span id="totalUnitsDisplay">0</span></div>
+                            <div class="d-flex justify-content-between px-3 mt-2"><span class="fw-semibold">Total Weighted Score:</span><span id="totalWeightedDisplay">0.00</span></div>
+                            <button class="btn btn-primary-custom mt-4" onclick="switchView('dashboard')"><i class="fas fa-chart-bar me-2"></i>View Dashboard</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEACHER VIEW (students list) -->
+            <div id="teacherView" class="view">
+                <h2 style="font-weight:800; margin-bottom:1.5rem;">👥 Student Records</h2>
+                <div class="card-custom" id="studentListContainer"></div>
+                <div id="studentDetailView" style="display:none;" class="mt-4">
+                    <button class="btn-accent mb-3" onclick="switchView('teacherView')"><i class="fas fa-arrow-left me-2"></i>Back to list</button>
+                    <h3 id="detailStudentName"></h3>
+                    <div class="card-custom mb-3"><div class="d-flex justify-content-between align-items-center"><span class="fw-bold">GWA</span><span class="gwa-display" id="detailGwa" style="font-size:2.5rem;">—</span></div></div>
+                    <div class="table-custom table-responsive" id="detailGradesTable"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ---------- GLOBAL STATE ----------
+        let authToken = null;
+        let currentUser = null;
+        let subjects = [];
+
+        // ---------- API HELPERS ----------
+        async function apiFetch(url, options = {}) {
+            const headers = { 'Content-Type': 'application/json', ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}) };
+            const res = await fetch(url, { ...options, headers: { ...headers, ...options.headers } });
+            if (!res.ok) { const err = await res.json().catch(() => ({ error: res.statusText })); throw new Error(err.error || 'Request failed'); }
+            return res.json();
+        }
+
+        // ---------- LOGIN ----------
+        async function login() {
+            const student_number = document.getElementById('loginStudentNumber').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            if (!student_number || !password) return;
+            try {
+                const data = await apiFetch('/api/login', { method: 'POST', body: JSON.stringify({ student_number, password }) });
+                authToken = data.token;
+                currentUser = data.user;
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('app').style.display = 'flex';
+                document.getElementById('sidebarName').innerText = currentUser.full_name;
+                document.getElementById('sidebarRole').innerText = currentUser.role === 'teacher' ? 'Teacher' : 'Active';
+                // Role-based UI
+                if (currentUser.role === 'teacher') {
+                    document.getElementById('btnCalculatorNav').style.display = 'none';
+                    document.getElementById('btnTeacherNav').style.display = 'flex';
+                    document.getElementById('btnSaveReset').style.display = 'none';
+                    document.getElementById('teacherView').style.display = 'block';
+                    loadStudentList();
+                } else {
+                    document.getElementById('btnCalculatorNav').style.display = 'flex';
+                    document.getElementById('btnTeacherNav').style.display = 'none';
+                    document.getElementById('btnSaveReset').style.display = 'flex';
+                    await loadSavedGrades();
+                }
+                switchView('dashboard');
+            } catch (err) { document.getElementById('loginError').innerText = err.message; }
+        }
+
+        function logout() {
+            authToken = null; currentUser = null; subjects = [];
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('loginStudentNumber').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').innerText = '';
+            updateTable(); updateGWA(); updateDashboard();
+        }
+
+        // ---------- LOAD SAVED GRADES FROM SERVER ----------
+        async function loadSavedGrades() {
+            try {
+                const grades = await apiFetch('/api/grades');
+                subjects = grades.map(g => ({ name: g.subject_name, units: g.units, grade: g.grade }));
+                updateTable(); updateGWA(); updateDashboard();
+            } catch (err) { console.log('No saved grades found'); }
+        }
+
+        // ---------- SAVE GRADES TO SERVER ----------
+        async function saveAndReset() {
+            if (!confirm('Save your grades to the server? This will overwrite previous records.')) return;
+            try {
+                await apiFetch('/api/grades', { method: 'POST', body: JSON.stringify({ subjects }) });
+                alert('Grades saved successfully!');
+            } catch (err) { alert('Save failed: ' + err.message); }
+        }
+
+        // ---------- VIEW SWITCHING ----------
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(viewName);
+            if (target) target.classList.add('active');
+            if (viewName === 'dashboard') updateDashboard();
+            if (viewName === 'teacherView' && currentUser?.role === 'teacher') loadStudentList();
+        }
+
+        // ---------- ADD SUBJECT ----------
+        document.getElementById('gradeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('subjectName').value.trim();
+            const units = parseInt(document.getElementById('subjectUnits').value);
+            const grade = parseFloat(document.getElementById('subjectGrade').value);
+            if (!name || isNaN(units) || units <= 0 || isNaN(grade)) { alert('Please fill all fields correctly.'); return; }
+            subjects.push({ name, units, grade });
+            updateTable(); updateGWA();
+            document.getElementById('subjectName').value = '';
+            document.getElementById('subjectUnits').value = '';
+            document.getElementById('subjectGrade').value = '';
+            document.getElementById('subjectName').focus();
+        });
+
+        function deleteSubject(index) {
+            if (confirm('Remove this subject?')) { subjects.splice(index, 1); updateTable(); updateGWA(); }
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('subjectTableBody');
+            if (subjects.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">No subjects added</td></tr>'; return; }
+            tbody.innerHTML = subjects.map((s, i) => `<tr><td><strong>${s.name}</strong></td><td>${s.units}</td><td>${s.grade.toFixed(2)}</td><td>${(s.units*s.grade).toFixed(2)}</td><td><button class="btn btn-sm btn-outline-danger" onclick="deleteSubject(${i})"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+        }
+
+        function updateGWA() {
+            const totalUnits = subjects.reduce((sum, s) => sum + s.units, 0);
+            const totalWeighted = subjects.reduce((sum, s) => sum + (s.units * s.grade), 0);
+            const gwa = totalUnits > 0 ? (totalWeighted / totalUnits).toFixed(2) : '—';
+            document.getElementById('gwaResult').innerText = gwa;
+            document.getElementById('totalUnitsDisplay').innerText = totalUnits;
+            document.getElementById('totalWeightedDisplay').innerText = totalWeighted.toFixed(2);
+            document.getElementById('statSubjects').innerText = subjects.length;
+            document.getElementById('statUnits').innerText = totalUnits;
+            document.getElementById('statGWA').innerText = gwa;
+        }
+
+        function updateDashboard() {
+            updateGWA();
+            const list = document.getElementById('dashboardSubjectList');
+            if (subjects.length === 0) { list.innerHTML = '<span class="text-muted">No subjects added yet.</span>'; }
+            else { list.innerHTML = subjects.map(s => `<div class="d-flex justify-content-between border-bottom py-2"><span><strong>${s.name}</strong> (${s.units} units)</span><span>${s.grade.toFixed(2)}</span></div>`).join(''); }
+        }
+
+        // ---------- TEACHER: STUDENT LIST ----------
+        async function loadStudentList() {
+            const students = await apiFetch('/api/students');
+            document.getElementById('studentListContainer').innerHTML = '<ul class="list-group">' + students.map(s => `<li class="list-group-item d-flex justify-content-between align-items-center"><span>${s.full_name} (${s.student_number})</span><button class="btn btn-sm btn-primary-custom" onclick="viewStudentDetail('${s.student_number}','${s.full_name}')">View Grades</button></li>`).join('') + '</ul>';
+            document.getElementById('studentDetailView').style.display = 'none';
+        }
+
+        async function viewStudentDetail(sn, name) {
+            const grades = await apiFetch(`/api/grades?student_number=${sn}`);
+            document.getElementById('studentDetailView').style.display = 'block';
+            document.getElementById('detailStudentName').innerText = name + ' (' + sn + ')';
+            let w = 0, u = 0;
+            let html = '<table class="table table-hover mb-0"><thead><tr><th>Subject</th><th>Units</th><th>Grade</th></tr></thead><tbody>';
+            grades.forEach(g => { w += g.units * g.grade; u += g.units; html += `<tr><td>${g.subject_name}</td><td>${g.units}</td><td>${g.grade.toFixed(2)}</td></tr>`; });
+            html += '</tbody></table>';
+            document.getElementById('detailGradesTable').innerHTML = html;
+            document.getElementById('detailGwa').innerText = u > 0 ? (w / u).toFixed(2) : '—';
+        }
+    </script>
+</body>
+</html>
